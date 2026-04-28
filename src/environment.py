@@ -13,7 +13,13 @@ class PDPEnvironment:
         self.config = config
         self.feature_names = feature_names
         self.arm_names = config.arm_names
-        self.rng = np.random.default_rng(seed)
+
+        # This RNG controls purchase/no-purchase randomness
+        self.reward_rng = np.random.default_rng(seed)
+
+        # This RNG controls the hidden randomized environment weights
+        # It stays the same across all policies.
+        self.weight_rng = np.random.default_rng(config.environment_seed)
 
         self.n_arms = len(config.arm_names)
         self.n_features = len(feature_names)
@@ -25,45 +31,23 @@ class PDPEnvironment:
 
     def _build_true_weights(self):
         """
-        Builds the hidden true weights for each PDP arm.
+        Builds randomized hidden true weights for each PDP arm.
 
-        Arm 0: Standard PDP
-        Arm 1: Trust-heavy PDP
-        Arm 2: Discount-offer PDP
+        All non-intercept weights are randomly sampled from the configured range.
+        Intercepts stay fixed and negative so base conversion rates are not too high.
         """
-        weights = np.zeros((self.n_arms, self.n_features))
-        # Arm 0: Standard PDP
-        weights[0, self._idx("intercept")] = -2.20
-        weights[0, self._idx("product_popularity")] = 0.90
-        weights[0, self._idx("device_desktop")] = 0.20
-        weights[0, self._idx("device_mobile")] = -0.10
-        weights[0, self._idx("price_high")] = -0.25
-        weights[0, self._idx("traffic_organic")] = 0.20
-        weights[0, self._idx("traffic_email")] = 0.15
+        weights = self.weight_rng.uniform(
+            low=self.config.random_weight_low,
+            high=self.config.random_weight_high,
+            size=(self.n_arms, self.n_features),
+        )
 
-        # Arm 1: Trust-heavy PDP
-        weights[1, self._idx("intercept")] = -2.35
-        weights[1, self._idx("product_popularity")] = 0.65
-        weights[1, self._idx("price_high")] = 1.00
-        weights[1, self._idx("price_mid")] = 0.35
-        weights[1, self._idx("device_desktop")] = 0.25
-        weights[1, self._idx("category_watches")] = 0.50
-        weights[1, self._idx("category_rings")] = 0.35
-        weights[1, self._idx("traffic_email")] = 0.25
-
-        # Arm 2: Discount-offer PDP
-        weights[2, self._idx("intercept")] = -2.30
-        weights[2, self._idx("product_popularity")] = 0.55
-        weights[2, self._idx("price_low")] = 0.80
-        weights[2, self._idx("price_mid")] = 0.40
-        weights[2, self._idx("traffic_paid_search")] = 0.60
-        weights[2, self._idx("traffic_social")] = 0.60
-        weights[2, self._idx("device_mobile")] = 0.25
-        weights[2, self._idx("category_bracelets")] = 0.20
-        weights[2, self._idx("category_necklaces")] = 0.15
+        # Keep intercepts fixed
+        for arm in range(self.n_arms):
+            weights[arm, self._idx("intercept")] = self.config.arm_intercepts[arm]
 
         return weights
-    
+
     def _sigmoid(self, x):
         return 1.0 / (1.0 + np.exp(-x))
 
@@ -83,6 +67,6 @@ class PDPEnvironment:
         0 = did not buy
         """
         probability = self.get_purchase_probability(context_vector, arm)
-        reward = self.rng.binomial(1, probability)
+        reward = self.reward_rng.binomial(1, probability)
 
         return reward, probability

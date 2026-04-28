@@ -1,10 +1,10 @@
 policy,arm_name,times_selected
-Epsilon-Greedy Policy,Discount-offer PDP,4473
-Epsilon-Greedy Policy,Standard PDP,188
-Epsilon-Greedy Policy,Trust-heavy PDP,339
-Random Policy,Discount-offer PDP,1597
-Random Policy,Standard PDP,1680
-Random Policy,Trust-heavy PDP,1723
-Thompson Sampling Policy,Discount-offer PDP,2950
-Thompson Sampling Policy,Standard PDP,452
-Thompson Sampling Policy,Trust-heavy PDP,1598
+Epsilon-Greedy Policy,Discount-offer PDP,2256
+Epsilon-Greedy Policy,Standard PDP,151
+Epsilon-Greedy Policy,Trust-heavy PDP,93
+Random Policy,Discount-offer PDP,774
+Random Policy,Standard PDP,861
+Random Policy,Trust-heavy PDP,865
+Thompson Sampling Policy,Discount-offer PDP,988
+Thompson Sampling Policy,Standard PDP,1108
+Thompson Sampling Policy,Trust-heavy PDP,404
