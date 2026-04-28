@@ -1,0 +1,4 @@
+policy,total_purchases,conversion_rate,avg_true_purchase_probability
+Thompson Sampling Policy,1573,0.3146,0.30147204379792364
+Epsilon-Greedy Policy,1373,0.2746,0.27454215575621777
+Random Policy,1101,0.2202,0.21722921123680722
